@@ -16,10 +16,14 @@ const nextConfig = {
           // Sends the full URL only to same-origin requests; cross-origin
           // requests get just the origin, not the full path/query.
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          // Tells browsers to always use HTTPS for this domain, including
-          // subdomains, once they've seen it once (Vercel already redirects
-          // HTTP to HTTPS; this makes that guarantee stick client-side too).
-          { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+          // Tells browsers to always use HTTPS for this host once they've seen
+          // it once (Vercel already redirects HTTP to HTTPS; this makes that
+          // guarantee stick client-side too). Deliberately NOT
+          // includeSubDomains/preload: webmail.ttc-infotech.com.vn is run by
+          // the mail provider with a certificate for *.emailserver.vn, and
+          // those flags make browsers refuse to open it at all. Only add them
+          // back once every subdomain has a certificate matching its own name.
+          { key: 'Strict-Transport-Security', value: 'max-age=63072000' },
           // This site never needs camera/microphone/location access.
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
         ],

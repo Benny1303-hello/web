@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle2, Send, Loader2 } from 'lucide-react';
 import { site } from '@/lib/content';
@@ -17,6 +17,15 @@ export default function ContactForm() {
   const [status, setStatus] = useState('idle');
   const [errorCode, setErrorCode] = useState(null);
   const [values, setValues] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
+  const successRef = useRef(null);
+
+  // The success panel replaces the whole form, including the focused submit
+  // button. Moving focus to the new heading makes screen readers read it out;
+  // a role="status" on the panel wouldn't reliably, because a live region is
+  // announced when its text changes, not when it's inserted already filled.
+  useEffect(() => {
+    if (status === 'sent') successRef.current?.focus();
+  }, [status]);
 
   const handleChange = (e) => {
     setValues((v) => ({ ...v, [e.target.name]: e.target.value }));
@@ -53,8 +62,17 @@ export default function ContactForm() {
         className="flex h-full flex-col items-center justify-center rounded-2xl bg-mist-50 p-10 text-center"
       >
         <CheckCircle2 size={44} className="text-brand-500" />
-        <h3 className="mt-4 font-display text-xl font-bold text-navy-900">{t('contactForm.successTitle')}</h3>
-        <p className="mt-2 max-w-sm text-sm text-ink-400">{t('contactForm.successDesc')}</p>
+        <h3
+          ref={successRef}
+          tabIndex={-1}
+          aria-describedby="contact-success-desc"
+          className="mt-4 font-display text-xl font-bold text-navy-900 outline-none"
+        >
+          {t('contactForm.successTitle')}
+        </h3>
+        <p id="contact-success-desc" className="mt-2 max-w-sm text-sm text-ink-400">
+          {t('contactForm.successDesc')}
+        </p>
       </motion.div>
     );
   }
@@ -101,7 +119,9 @@ export default function ContactForm() {
       </div>
 
       {errorCode && (
-        <p className="mt-4 text-sm font-medium text-red-600">
+        // role="alert" makes screen readers announce the failure as soon as it
+        // appears; without it a blind visitor presses "send" and hears nothing.
+        <p role="alert" className="mt-4 text-sm font-medium text-red-600">
           {t(`contactForm.errors.${errorCode}`)}
           {!CLIENT_FIXABLE_ERROR_CODES.includes(errorCode) && (
             <>

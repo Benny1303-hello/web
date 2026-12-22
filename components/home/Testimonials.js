@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Quote } from 'lucide-react';
 import Reveal from '@/components/Reveal';
 import { testimonials } from '@/lib/content';
@@ -11,7 +11,10 @@ import { useLanguage } from '@/context/LanguageContext';
 export default function Testimonials() {
   const { t } = useLanguage();
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [keyboardFocused, setKeyboardFocused] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const paused = hovered || keyboardFocused || reduceMotion;
 
   // `index` is a dependency so manually picking a slide restarts the timer —
   // otherwise a click landing late in the interval shows the chosen slide for
@@ -42,8 +45,13 @@ export default function Testimonials() {
 
         <div
           className="relative mx-auto mt-14 max-w-3xl"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          // :focus-visible limits this to keyboard focus. A mouse click also
+          // focuses the button, which would stop autoplay until the visitor
+          // clicked somewhere else.
+          onFocus={(e) => setKeyboardFocused(e.target.matches(':focus-visible'))}
+          onBlur={() => setKeyboardFocused(false)}
         >
           <div className="relative min-h-[120px]">
             <AnimatePresence mode="wait">
@@ -89,7 +97,9 @@ export default function Testimonials() {
               {testimonials.map((item, i) => (
                 <button
                   key={item.key}
+                  type="button"
                   aria-label={t('testimonials.pageLabel', { n: i + 1 })}
+                  aria-current={i === index ? 'true' : undefined}
                   onClick={() => setIndex(i)}
                   className={`h-2 rounded-full transition-all duration-300 ${
                     i === index ? 'w-6 bg-cyan-400' : 'w-2 bg-white/25 hover:bg-white/50'

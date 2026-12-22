@@ -243,6 +243,11 @@
     }
   },
   "pages": {
+    "notFound": {
+      "crumb": "Không tìm thấy trang",
+      "title": "Trang bạn tìm không tồn tại",
+      "description": "Đường dẫn có thể đã thay đổi hoặc bị gõ sai. Bạn có thể quay về trang chủ hoặc liên hệ với chúng tôi để được hỗ trợ."
+    },
     "about": {
       "hero": {
         "crumb": "Về chúng tôi",

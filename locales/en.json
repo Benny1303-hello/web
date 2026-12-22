@@ -243,6 +243,11 @@
     }
   },
   "pages": {
+    "notFound": {
+      "crumb": "Page not found",
+      "title": "This page doesn't exist",
+      "description": "The link may have changed or been mistyped. You can go back to the home page or contact us for help."
+    },
     "about": {
       "hero": {
         "crumb": "About us",

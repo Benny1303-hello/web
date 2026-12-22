@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Facebook, Mail, MapPin, Phone } from 'lucide-react';
@@ -15,8 +16,13 @@ import { useLanguage } from '@/context/LanguageContext';
 const centerKeys = new Set(centers.map((center) => center.key));
 const footerNavLinks = navLinks.filter((link) => !centerKeys.has(link.key));
 
-export default function Footer() {
+export default function Footer({ buildYear }) {
   const { t } = useLanguage();
+  // The page HTML is built once, so the year in it goes stale on 1 January.
+  // The first render has to match that HTML (hence the year coming from the
+  // server as a prop), then the visitor's own clock corrects it.
+  const [year, setYear] = useState(buildYear);
+  useEffect(() => setYear(new Date().getFullYear()), []);
 
   return (
     <footer className="bg-navy-950 text-slate-300">
@@ -120,7 +126,7 @@ export default function Footer() {
 
       <div className="border-t border-white/10 py-6">
         <p className="container-page text-center text-xs text-slate-500">
-          © {new Date().getFullYear()} {t('footer.companyFullName')}. {t('footer.rights')}
+          © {year} {t('footer.companyFullName')}. {t('footer.rights')}
         </p>
       </div>
     </footer>

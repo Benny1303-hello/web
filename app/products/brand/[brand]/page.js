@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import ProductsContent from '../../ProductsContent';
 import productsCatalog from '@/lib/productsCatalog.json';
+import vi from '@/locales/vi.json';
 import { productBrands } from '@/lib/content';
 
 export function generateStaticParams() {
@@ -11,7 +12,13 @@ export async function generateMetadata({ params }) {
   const { brand: brandKey } = await params;
   const brand = productBrands.find((b) => b.key === brandKey);
   if (!brand) return {};
-  return { title: brand.name };
+  // Same Vietnamese text the page shows under its heading, so the search/share
+  // snippet matches the page instead of falling back to the site-wide
+  // description (which would make all three brand pages share one snippet).
+  // The key is left out when there's no text: Next turns `description:
+  // undefined` into "no description" instead of inheriting the site-wide one.
+  const description = vi.productCatalog?.brands?.[brand.key]?.desc;
+  return { title: brand.name, ...(description && { description }) };
 }
 
 export default async function ProductBrandPage({ params }) {
